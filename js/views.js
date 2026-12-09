@@ -243,7 +243,7 @@ const Views = (() => {
       <td class="num">${p.plannedMin ? U.fmtPct(U.pct(p.actualMin, p.plannedMin)) : '–'}</td><td class="num">${delta(+(p.actualMin / 60).toFixed(1), +((prevById[p.id] || { actualMin: 0 }).actualMin / 60).toFixed(1), ' h', 1)}</td></tr>`).join('');
     const habitRows = w.habits.map(h => `<tr><td>${e(h.name)}</td>${w.days.map(k => {
       const v = h.values[k];
-      if (h.type === 'check') return `<td class="c">${v === true ? '✓' : (k <= U.todayKey() && Calc.habitScheduled(D().habits.find(x => x.id === h.id), k) ? '<span class="miss">✗</span>' : '')}</td>`;
+      if (h.type === 'check') return `<td class="c">${v === true ? '<span class="box ok">✓</span>' : (k <= U.todayKey() && Calc.habitScheduled(D().habits.find(x => x.id === h.id), k) ? '<span class="box no">✗</span>' : '<span class="box">·</span>')}</td>`;
       return `<td class="c small">${v ?? ''}</td>`;
     }).join('')}<td class="num">${h.type === 'number' && h.target == null ? (h.average != null ? 'Ø ' + h.average : '–') : U.fmtPct(h.rate)}</td>
       <td class="num">${h.type === 'number' && h.target == null ? '' : delta(h.rate, (pw.habits.find(x => x.id === h.id) || {}).rate, ' pp')}</td></tr>`).join('');
@@ -254,9 +254,13 @@ const Views = (() => {
     const heatFrom = U.weekDays(U.shiftWeek(wk, -11))[0];
     const goalRows = D().goals.map(g => { const p = Calc.goalProgress(g), pace = Calc.goalPace(g); return `<tr><td>${e(g.title)}</td><td class="num">${p.unit === 'h' ? p.current.toFixed(1) : p.current} / ${e(p.target)} ${e(p.unit)}</td><td style="min-width:120px">${Charts.bar(p.pct, pace != null && p.pct < pace - 10 ? 'var(--bad)' : null)}</td><td class="num">${p.pct}%</td><td class="num muted">${pace != null ? pace + '%' : '–'}</td></tr>`; }).join('');
     return `<div class="toolbar no-print"><button class="btn" data-act="weekPrev">‹</button><h2>Weekly report</h2><button class="btn" data-act="weekNext">›</button>
-      <span class="spacer"></span><button class="btn primary" data-act="print">Save as PDF</button><button class="btn" data-act="exportWeekJson">Export JSON</button><button class="btn" data-act="exportWeekCsv">Export CSV</button></div>
+      <span class="spacer"></span><button class="btn primary" data-act="print">Save as PDF</button><button class="btn primary" data-act="copyWeekPrompt">Copy weekly prompt</button><button class="btn" data-act="exportWeekJson">Export JSON</button><button class="btn" data-act="exportWeekCsv">Export CSV</button></div>
     <article class="report">
-      <header class="rep-head"><h1>Weekly report · ${e(wk)}</h1><p>${e(U.fmtDateLong(w.from))} – ${e(U.fmtDateLong(w.to))} · compared with ${e(pwk)} · generated ${e(new Date().toLocaleString())}</p></header>
+      <header class="rep-cover">
+        <div><div class="rep-eyebrow">Weekly report</div><h1>Week ${e(wk.slice(6))} <span>${e(wk.slice(0, 4))}</span></h1>
+          <p>${e(U.fmtDateLong(w.from))} – ${e(U.fmtDateLong(w.to))}</p></div>
+        <div class="rep-score"><div class="rep-score-v">${w.goodDays}<small>/7</small></div><div class="rep-score-l">good days</div></div>
+      </header>
       <div class="kpis">
         ${kpi('Tracked', U.fmtH(w.trackedMin), delta(+(w.trackedMin / 60).toFixed(1), +(pw.trackedMin / 60).toFixed(1), ' h', 1))}
         ${kpi('Planned', U.fmtH(w.plannedMin), `plan met ${U.fmtPct(w.planHitPct)}`)}
@@ -283,8 +287,10 @@ const Views = (() => {
           <label>1. Which box broke most, and what happened in the 2 hours before?<textarea name="q1" rows="2">${e(rv.q1 || '')}</textarea></label>
           <label>2. Which day did I keep going without wanting to?<textarea name="q2" rows="2">${e(rv.q2 || '')}</textarea></label>
           <label>3. One change for next week (only one)<textarea name="q3" rows="2">${e(rv.q3 || '')}</textarea></label>
+          <label>4. Mock / old-exam scores this week (e.g. ADS 35%, Physik 28%)<textarea name="q4" rows="2">${e(rv.q4 || '')}</textarea></label>
           <button class="btn no-print">Save review</button></form>
-        <div class="print-only">${['q1', 'q2', 'q3'].map((q, i) => `<p><strong>${i + 1}.</strong> ${e(rv[q] || '—')}</p>`).join('')}</div></section>
+        <div class="print-only">${['Box that broke most', 'Kept going without wanting to', 'One change for next week', 'Mock scores'].map((l, i) => `<p><strong>${e(l)}:</strong> ${e(rv['q' + (i + 1)] || '—')}</p>`).join('')}</div></section>
+      <footer class="rep-foot">Compared with ${e(pwk)} · generated ${e(new Date().toLocaleString())}</footer>
     </article>`;
   }
 

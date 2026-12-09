@@ -19,6 +19,7 @@ A local-first tracker for time, habits, tasks and goals, with a GitHub-style con
 | Weekly plan | Planned hours per project (a default plan plus per-week overrides) vs. actual time |
 | Dashboard | KPIs, 12-month contribution heatmap, planned vs. actual, habit adherence, 30-day and 12-week trends |
 | Weekly report | Time, habits, tasks (done / missed / pending), goals, comparison with the previous week, review questions. **Save as PDF** via the browser's print dialog |
+| Weekly coach prompt | **Copy weekly prompt** on the report copies a plain-text summary of the week (hours vs plan, daily boxes, numbers, tasks, goal pace, milestones, mock scores, review answers) to paste into an AI chat. A habit named just `C` is left out. On Sundays a banner links to the report |
 | Exports | Weekly **JSON** (machine-readable, schema `personal-tracker.week.v1`) and **CSV**; full backup JSON; all time entries as CSV |
 | History | Every week since you started, plus your recurring weak spots |
 
